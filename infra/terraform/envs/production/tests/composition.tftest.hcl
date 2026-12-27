@@ -269,7 +269,7 @@ run "rejects_subject_prefix_without_repo_scheme" {
   command = plan
 
   variables {
-    github_subject_prefix = "gustavobftorres/face-match"
+    github_subject_prefix = "gustavobftorres/euaki"
   }
 
   expect_failures = [var.github_subject_prefix]

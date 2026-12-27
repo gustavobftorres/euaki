@@ -32,7 +32,7 @@ Each brand has its own subdomain and visual identity. PostgreSQL row-level secur
 ## Structure
 
 ```text
-face-match/
+euaki/
 ├── AGENTS.md        # Business rules, ADRs, client catalog & governance
 ├── apps/
 │   ├── backend/     # FastAPI + Celery + Redis + PostgreSQL RLS & pgvector

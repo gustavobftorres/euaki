@@ -1,4 +1,5 @@
 {
+  "name": "euaki",
   "scripts": {
     "build": "npm --prefix apps/frontend run build",
     "prepare": "scripts/ci/install-git-hooks.sh",
