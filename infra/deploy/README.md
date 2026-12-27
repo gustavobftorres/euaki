@@ -90,7 +90,7 @@ O job de deploy não pede aprovação. Quem consegue colocar um commit em `main`
 O ruleset, criado com o comando abaixo, exige pull request com uma aprovação e aprovação do último push, o check `CI Pipeline` vindo do GitHub Actions, e bloqueia force-push e exclusão do branch. Só o papel de administrador do repositório pode contornar, e apenas por pull request:
 
 ```bash
-REPO=gustavobftorres/face-match
+REPO=gustavobftorres/euaki
 gh api --method POST "repos/$REPO/rulesets" --input - <<'JSON'
 {
   "name": "main",
@@ -195,7 +195,7 @@ Nenhuma é segredo, e os valores aparecem nos logs, que são públicos.
 A partir de `infra/terraform/envs/production`, depois de criar o ruleset, de aplicar o Terraform com o `github_subject_prefix` correto e de a distribuição CloudFront existir:
 
 ```bash
-REPO=gustavobftorres/face-match
+REPO=gustavobftorres/euaki
 gh variable set AWS_REGION --repo "$REPO" --body "$(aws configure get region)"
 gh variable set AWS_DEPLOY_ROLE_ARN --repo "$REPO" --body "$(terraform output -raw deploy_role_arn)"
 ```

@@ -29,7 +29,7 @@ variable "state_bucket_name" {
 
 variable "github_repository" {
   type    = string
-  default = "gustavobftorres/face-match"
+  default = "gustavobftorres/euaki"
 }
 
 variable "github_subject_prefix" {
