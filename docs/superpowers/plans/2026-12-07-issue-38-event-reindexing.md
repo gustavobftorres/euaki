@@ -2,7 +2,7 @@
 
 ## Goal
 
-Keep anonymous search and matched-image delivery working from the current gallery while a replacement Drive index is built. Switch to the replacement in one database commit after every listed file has been processed successfully. An image with no detected face counts as successfully processed. A permanent processing failure leaves the current gallery available and gives the organizer a file to retry. [Issue #38](https://github.com/gustavobftorres/face-match/issues/38) · [Issue #35](https://github.com/gustavobftorres/face-match/issues/35)
+Keep anonymous search and matched-image delivery working from the current gallery while a replacement Drive index is built. Switch to the replacement in one database commit after every listed file has been processed successfully. An image with no detected face counts as successfully processed. A permanent processing failure leaves the current gallery available and gives the organizer a file to retry. [Issue #38](https://github.com/gustavobftorres/euaki/issues/38) · [Issue #35](https://github.com/gustavobftorres/euaki/issues/35)
 
 Today `tenant_admin.py` overwrites the event's Drive metadata and deletes the current vectors before enqueueing tasks. `event_drive_tasks.py` then updates event-only Redis keys in separate operations and records terminal failures as progress toward `ready`. The worker also writes to the same thumbnail cache that public requests use. A replacement import needs its own durable file inventory and staged outputs.
 

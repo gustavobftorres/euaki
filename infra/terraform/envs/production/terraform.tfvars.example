@@ -1,6 +1,6 @@
 aws_region        = "us-east-1"
 state_bucket_name = "facematch-tfstate-123456789012"
-github_repository = "gustavobftorres/face-match"
+github_repository = "gustavobftorres/euaki"
 
 github_subject_prefix = "repo:OWNER@OWNER_ID/REPO@REPO_ID"
 

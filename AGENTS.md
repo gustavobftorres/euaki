@@ -150,7 +150,8 @@ The Siqui pilot sets PUBLIC_SEARCH_PRIMARY_DISTANCE to 0.50 (exclusive) and PUBL
 ### ADR-016: Product Name Euaki
 
 - **Decision:** The product, formerly named Face Match, is called **euaki** (rendered all-lowercase in the UI wordmark and titles). User-facing text, page titles, the API title, default watermark and mock Pix labels, brand components and living documentation use the new name. The euaki brand mark is a bold tilted lowercase `e` monogram (`#0F1115`) with a negative-space 4-point camera flash star accented in golden yellow (`#F5C518`), paired with the neutral gallery Hub palette (`#F7F8FA` / `#FFFFFF` / `#0F1115` / `#F5C518`).
-- **Preserved technical identifiers:** The repository (`gustavobftorres/face-match`), the Terraform `project` default and everything derived from it (`facematch-*` resources, `/facematch/...` parameters, `/opt/facematch`, database names), `FACEMATCH_*` and `FACE_MATCH_*` environment variables, `fm_*` cookies and storage keys, and example `facematch.*` domains keep the old name. AWS resource descriptions in `.tf` files also keep it, because changing a security group description replaces the group. Renaming any of these is a separate infrastructure migration.
+- **Repository:** `gustavobftorres/euaki`. A repository rename also changes the GitHub OIDC subject. Update the exact subject prefix for the deploy, migration and Terraform roles, the Repository tag and the Notion sync source together. Retain the existing branch and environment restrictions.
+- **Preserved technical identifiers:** The Terraform `project` default and everything derived from it (`facematch-*` resources, `/facematch/...` parameters, `/opt/facematch`, database names), `FACEMATCH_*` and `FACE_MATCH_*` environment variables, `fm_*` cookies and storage keys, and example `facematch.*` domains keep the old name. AWS resource descriptions in `.tf` files also keep it, because changing a security group description replaces the group. Renaming any of these is a separate infrastructure migration.
 - **History:** Dated plans in `docs/superpowers/plans` keep the name in use when they were written.
 
 ### ADR-017: Participant and organizer landing page
@@ -161,7 +162,7 @@ The Siqui pilot sets PUBLIC_SEARCH_PRIMARY_DISTANCE to 0.50 (exclusive) and PUBL
 
 - Public discovery at `/app`, brand pages and event links never offer organizer signup, login or panel navigation, including to signed-in organizers. The landing retains commercial information and contact. Organizer onboarding at `/cadastro` remains a direct, separate flow. The tenant panel has a single direct entry at `/painel`. Retire the old UI aliases `/manage` and `/admin`. Drive OAuth still returns to the panel. The API authorization and tenant isolation rules of ADR-001, ADR-002 and ADR-004 remain in force.
 - Keep listed brands with zero published albums discoverable. Show availability without promising publication dates. Their branded empty view offers public discovery and an optional Instagram link, with no selfie controls. Standalone builds omit the directory action. Unavailable event links and loading errors must not imply an album is coming.
-- **Deferred proposal** — [Euaki Studio, issue #86](https://github.com/gustavobftorres/face-match/issues/86) describes a separate organizer workspace with sign-in, a membership-scoped brand switcher and a public preview. Review that issue before designing organizer access. Central sign-in and cross-host sessions require a separate decision. This delivery introduces neither.
+- **Deferred proposal** — [Euaki Studio, issue #86](https://github.com/gustavobftorres/euaki/issues/86) describes a separate organizer workspace with sign-in, a membership-scoped brand switcher and a public preview. Review that issue before designing organizer access. Central sign-in and cross-host sessions require a separate decision. This delivery introduces neither.
 
 ---
 
@@ -217,7 +218,7 @@ All provisioning commands run out-of-band with the privileged owner URL (`DATABA
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues (`gustavobftorres/face-match`) via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues and specs live in GitHub Issues (`gustavobftorres/euaki`) via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Domain docs
 
