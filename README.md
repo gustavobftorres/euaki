@@ -1,14 +1,33 @@
-# Euaki
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./apps/frontend/public/apple-touch-icon.png">
+    <img src="./apps/frontend/public/logo.png" width="104" height="104" alt="euaki">
+  </picture>
+</p>
 
-Multi-tenant facial recognition platform for event photography powered by Google Drive, PostgreSQL RLS, and `pgvector`.
+<h1 align="center">euaki</h1>
 
-Read [AGENTS.md](./AGENTS.md) for all business rules, access policies, visual identity guidelines, and architectural decision records.
+<p align="center">
+  <strong>Find yourself in the crowd.</strong><br>
+  Choose an event and take a selfie to find your photos. No account required.
+</p>
 
-## Architecture Overview
+<p align="center">
+  <a href="#local-development">Quick start</a> ·
+  <a href="./apps/frontend/README.md">Frontend</a> ·
+  <a href="./apps/backend/README.md">Backend</a> ·
+  <a href="./AGENTS.md">Architecture decisions</a>
+</p>
 
-- **Business Hub (`http://localhost:3000/app` / root domain):** Euaki navigation hub listing active clients (**Siqui**, **AnyClub**, **Apogee**) and published events.
-- **Client Event Hubs (`http://siqui.localhost:3000`, `http://anyclub.localhost:3000`, `http://apogee.localhost:3000`):** Each client renders its own visual identity and published events. **End users search their photos by selfie with zero login required.**
-- **Client Control Panel (`/painel` on each client subdomain):** Protected by client authentication (**Email/Password** or **Google Sign-In**) to create/edit/publish/delete events, index Google Drive folders (public links directly, or private folders via optional Drive OAuth), and customize branding.
+## How it works
+
+| Experience | Where | What you can do |
+| --- | --- | --- |
+| Event directory | [Business Hub](http://localhost:3000/app) | Browse brands and discover published events. |
+| Photo search | A brand’s subdomain | Open an album, search by selfie and review matching photos. |
+| Organizer panel | `/painel` on a brand’s subdomain | Sign in with Google or email and password to manage events, connect Google Drive and customize branding. |
+
+Each brand has its own subdomain and visual identity. PostgreSQL row-level security isolates tenant data, and `pgvector` matches selfies against faces in the selected event. Organizers can index public Drive folders by link or connect Drive through OAuth for private folders.
 
 ## Structure
 
