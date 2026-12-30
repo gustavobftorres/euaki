@@ -3,7 +3,6 @@ import {
   memo,
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -22,14 +21,10 @@ import {
   Search,
   X,
 } from "lucide-react";
-import type { HubClient } from "@/lib/tenant-api";
-import { EUAKI_FLASH_PATH, EUAKI_MONOGRAM_PATH, ClientLogo, EuakiMark } from "@/themes/brand-marks";
-import { resolveClientTheme } from "@/themes/registry";
-import { navigateWithTransition, prefetchOrigin } from "@/components/layout/domain-transition";
-import { loadHubClients, readCachedHubClients } from "./hub-clients-cache";
+import { EUAKI_FLASH_PATH, EUAKI_MONOGRAM_PATH, EuakiMark } from "@/themes/brand-marks";
+import { CATEGORY_LABELS, HUB_CATEGORIES } from "./hub-categories";
 import { HubHeader } from "./components/hub-header";
 import { CONTACT_EMAIL, HubFooter } from "./components/hub-footer";
-import { LandingHubSection } from "./components/landing-hub-section";
 import "./landing.css";
 
 interface PhotoFrame {
@@ -83,6 +78,24 @@ const STEPS = [
   {
     title: "Veja suas fotos",
     text: "Em segundos, a euaki reúne as fotos em que você aparece. Escolha as favoritas e baixe direto no celular.",
+  },
+] as const;
+
+const PLATFORM_FIGURES = [
+  {
+    label: "Fotos na plataforma",
+    value: "+10.000",
+    text: "Fotos de eventos já enviadas pelos organizadores.",
+  },
+  {
+    label: "Álbuns publicados",
+    value: "+10",
+    text: "Festas, corridas e encontros prontos para a busca.",
+  },
+  {
+    label: "Para se encontrar",
+    value: "1 selfie",
+    text: "É tudo o que você precisa para achar as suas.",
   },
 ] as const;
 
@@ -681,49 +694,10 @@ function ContactEmail() {
 export default function LandingPage() {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
-  const [hubClients, setHubClients] = useState<HubClient[]>(() => readCachedHubClients() ?? []);
-  const [isLoadingClients, setIsLoadingClients] = useState(() => readCachedHubClients() === null);
-
-  const hubRevealRef = useRevealElement<HTMLElement>(0.05);
   const proofRevealRef = useRevealElement<HTMLDivElement>(0.1);
   const stepsRevealRef = useRevealElement<HTMLElement>(0.08);
   const orgRevealRef = useRevealElement<HTMLElement>(0.08);
   const contactRevealRef = useRevealElement<HTMLElement>(0.08);
-
-  useEffect(() => {
-    let active = true;
-    void loadHubClients()
-      .then((clients) => {
-        if (!active) return;
-        setHubClients(clients);
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        if (active) setIsLoadingClients(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const quickClients = useMemo(() => hubClients.slice(0, 3), [hubClients]);
-
-  const instantMatches = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return [];
-    return hubClients
-      .filter((client) => {
-        const matchesEvent = client.recent_events.some((event) =>
-          event.name.toLowerCase().includes(query),
-        );
-        return (
-          matchesEvent ||
-          client.name.toLowerCase().includes(query) ||
-          client.slug.toLowerCase().includes(query)
-        );
-      })
-      .slice(0, 3);
-  }, [hubClients, searchQuery]);
 
   const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -796,59 +770,19 @@ export default function LandingPage() {
               </button>
             </form>
 
-            {instantMatches.length > 0 && (
-              <div className="eu-instant-matches" aria-label="Resultados rápidos">
-                {instantMatches.map((client) => {
-                  const theme = resolveClientTheme(client);
-                  const latest = client.recent_events[0];
-                  const href = latest ? latest.url : client.url;
-                  return (
-                    <a
-                      key={client.id}
-                      href={href}
-                      className="eu-instant-item"
-                      onMouseEnter={() => prefetchOrigin(href)}
-                      onClick={(event) => navigateWithTransition(event, href, theme.canvasBg)}
-                    >
-                      <ClientLogo
-                        slug={client.slug}
-                        logoUrl={client.branding.logo_url}
-                        name={client.name}
-                        size={26}
-                        preferStatic
-                      />
-                      <span className="eu-instant-name">{client.name}</span>
-                      {latest && <span className="eu-instant-event">{latest.name}</span>}
-                      <ArrowUpRight size={14} className="eu-instant-arrow" />
-                    </a>
-                  );
-                })}
-              </div>
-            )}
-
             <div className="eu-quick-row">
-              {quickClients.map((client) => {
-                const theme = resolveClientTheme(client);
-                return (
-                  <a
-                    key={client.id}
-                    href={client.url}
-                    className="eu-quick-chip"
-                    onMouseEnter={() => prefetchOrigin(client.url)}
-                    onFocus={() => prefetchOrigin(client.url)}
-                    onClick={(event) => navigateWithTransition(event, client.url, theme.canvasBg)}
-                  >
-                    <ClientLogo
-                      slug={client.slug}
-                      logoUrl={client.branding.logo_url}
-                      name={client.name}
-                      size={20}
-                      preferStatic
-                    />
-                    <span>{client.name}</span>
-                  </a>
-                );
-              })}
+              {HUB_CATEGORIES.map((category) => (
+                <Link
+                  key={category}
+                  to={`/app?categoria=${category}`}
+                  viewTransition
+                  className="eu-quick-chip"
+                  onMouseEnter={preloadHubPage}
+                  onFocus={preloadHubPage}
+                >
+                  {CATEGORY_LABELS[category]}
+                </Link>
+              ))}
               <Link
                 to="/app"
                 viewTransition
@@ -863,15 +797,6 @@ export default function LandingPage() {
 
           <PhotoStage />
         </section>
-
-        <LandingHubSection
-          clients={hubClients}
-          isLoading={isLoadingClients}
-          searchQuery={searchQuery}
-          onClearSearch={() => setSearchQuery("")}
-          onPreloadHub={preloadHubPage}
-          sectionRef={hubRevealRef}
-        />
 
         <div ref={proofRevealRef} className="eu-proof">
           <div className="eu-wrap eu-proof-inner">
@@ -939,8 +864,22 @@ export default function LandingPage() {
           </ol>
         </section>
 
+        <section className="eu-numbers" aria-label="A euaki em números">
+          <div className="eu-wrap">
+            <dl className="eu-numbers-list">
+              {PLATFORM_FIGURES.map(({ label, value, text }) => (
+                <div key={label}>
+                  <dt className="eu-numbers-label">{label}</dt>
+                  <dd className="eu-numbers-value">{value}</dd>
+                  <dd className="eu-numbers-text">{text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
         <section
-          id="recursos"
+          id="para-organizadores"
           ref={orgRevealRef}
           className="eu-wrap eu-section eu-organizers"
         >
