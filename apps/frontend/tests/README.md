@@ -13,4 +13,4 @@ Run `npm run test:camera` with Google Chrome installed. The browser test starts 
 
 ## Participant navigation
 
-Run `npm run test:navigation` with Google Chrome installed. A temporary Vite server and intercepted API responses exercise the directory, empty brands, an unavailable link, a failed request, a published event and direct panel access. The test checks that participant pages never request a private session or link to organizer entry points.
+Run `npm run test:navigation` with Google Chrome installed. A temporary Vite server and intercepted API responses exercise the landing (section links, category shortcuts, static figures and no directory request), the directory, empty brands, an unavailable link, a failed request, a published event and direct panel access. The test checks that participant pages never request a private session or link to organizer entry points.

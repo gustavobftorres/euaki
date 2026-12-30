@@ -1,15 +1,9 @@
 import { ArrowUpRight } from "lucide-react";
-import { HubClient, TenantCategory } from "@/lib/tenant-api";
+import { HubClient } from "@/lib/tenant-api";
 import { resolveClientTheme } from "@/themes/registry";
 import { ClientLogo } from "@/themes/brand-marks";
 import { navigateWithTransition, prefetchOrigin } from "@/components/layout/domain-transition";
-
-const CATEGORY_LABELS: Record<TenantCategory, string> = {
-  festas: "Festas",
-  esportes: "Esportes",
-  comunidades: "Comunidades",
-  corporativo: "Corporativo",
-};
+import { CATEGORY_LABELS } from "../hub-categories";
 
 export function ClientShowcaseGrid({
   clients,

@@ -20,11 +20,15 @@ test("participants can browse empty and published albums without entering organi
   };
   const event = { id: "evt", slug: "corrida", name: "Corrida", index_status: "ready", photo_count: 12 };
   const privateRequests = [];
+  let hubClientRequests = 0;
   let events = [];
   let requestFailed = false;
   await page.route("**/api/**", (route) => {
     const path = new URL(route.request().url()).pathname;
-    if (path.endsWith("/hub/clients")) return route.fulfill({ json: { clients: [tenant] } });
+    if (path.endsWith("/hub/clients")) {
+      hubClientRequests += 1;
+      return route.fulfill({ json: { clients: [tenant] } });
+    }
     if (path.endsWith("/tenant/context")) return route.fulfill({ json: tenant });
     if (path.endsWith("/public/events")) {
       if (requestFailed) return route.fulfill({ status: 503, json: {} });
@@ -40,6 +44,27 @@ test("participants can browse empty and published albums without entering organi
     assert.deepEqual(privateRequests, []);
   };
   const visit = (url) => page.goto(url, { waitUntil: "domcontentloaded" });
+  await visit(hub + "/");
+  const headerNav = page.getByRole("navigation", { name: "Navegação principal" });
+  await headerNav.getByRole("link", { name: "Buscar minhas fotos" }).waitFor();
+  assert.deepEqual(
+    await headerNav.locator("a").evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    ["#como-funciona", "#para-organizadores", "/app"],
+  );
+  assert.equal(await page.locator("#como-funciona, #para-organizadores").count(), 2);
+  assert.deepEqual(
+    await page.locator(".eu-quick-row a").evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    ["/app?categoria=festas", "/app?categoria=esportes", "/app?categoria=comunidades", "/app?categoria=corporativo", "/app"],
+  );
+  assert.equal(await page.getByText(tenant.name).count(), 0);
+  assert.equal(await page.getByRole("definition").filter({ hasText: "+10.000" }).count(), 1);
+  await assertPublic();
+  assert.equal(hubClientRequests, 0);
+  await page.getByRole("link", { name: "Esportes", exact: true }).click();
+  await page.waitForURL(hub + "/app?categoria=esportes");
+  const selectedCategory = page.locator('[aria-selected="true"]');
+  await selectedCategory.waitFor({ state: "attached" });
+  assert.match(await selectedCategory.textContent(), /Esportes/);
   await visit(hub + "/app");
   const card = page.getByRole("link").filter({ has: page.getByRole("heading", { name: tenant.name }) });
   await card.waitFor();

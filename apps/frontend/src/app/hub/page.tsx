@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { RefreshCw } from "lucide-react";
 import { HubClient, TenantCategory } from "@/lib/tenant-api";
+import { HUB_CATEGORIES } from "./hub-categories";
 import { loadHubClients, readCachedHubClients } from "./hub-clients-cache";
 import { HubHeader } from "./components/hub-header";
 import { HubHero } from "./components/hub-hero";
@@ -9,12 +10,7 @@ import { HubSidebar } from "./components/hub-sidebar";
 import { HubFooter } from "./components/hub-footer";
 import { ClientShowcaseGrid } from "./components/client-showcase-grid";
 
-const VALID_CATEGORIES = new Set<TenantCategory>([
-  "festas",
-  "esportes",
-  "comunidades",
-  "corporativo",
-]);
+const VALID_CATEGORIES = new Set<TenantCategory>(HUB_CATEGORIES);
 
 let landingChunkPreloaded = false;
 

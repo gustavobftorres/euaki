@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Search, X } from "lucide-react";
+import { ArrowUpRight, Search, X } from "lucide-react";
 import { EuakiMark } from "@/themes/brand-marks";
 
 export type HubHeaderVariant = "landing" | "directory" | "signup";
+
+const LANDING_SECTION_LINKS = [
+  { href: "#como-funciona", label: "Como funciona" },
+  { href: "#para-organizadores", label: "Para organizadores" },
+] as const;
 
 interface HubHeaderProps {
   variant?: HubHeaderVariant;
@@ -161,30 +166,52 @@ export function HubHeader({
           </div>
         )}
 
-        <nav aria-label="Navegação principal" className="flex items-center gap-5 sm:gap-7 shrink-0">
-          <Link
-            to="/"
-            viewTransition={!isLanding}
-            aria-current={isLanding ? "page" : undefined}
-            onClick={isLanding ? scrollToTop : undefined}
-            onMouseEnter={!isLanding ? onPreloadLanding : undefined}
-            onFocus={!isLanding ? onPreloadLanding : undefined}
-            className={`${linkBase} ${isLanding ? activeLink : inactiveLink}`}
-          >
-            Página inicial
-          </Link>
-          <Link
-            to="/app"
-            viewTransition={!isDirectory}
-            aria-current={isDirectory ? "page" : undefined}
-            onClick={isDirectory ? scrollToTop : undefined}
-            onMouseEnter={!isDirectory ? onPreloadHub : undefined}
-            onFocus={!isDirectory ? onPreloadHub : undefined}
-            className={`${linkBase} ${isDirectory ? activeLink : inactiveLink}`}
-          >
-            Hub
-          </Link>
-        </nav>
+        {isLanding ? (
+          <nav aria-label="Navegação principal" className="flex items-center gap-7 shrink-0">
+            {LANDING_SECTION_LINKS.map(({ href, label }) => (
+              <a
+                key={href}
+                href={href}
+                className="hidden sm:inline-flex py-1.5 text-sm font-medium text-[#58606B] hover:text-[#0F1115] transition-colors whitespace-nowrap"
+              >
+                {label}
+              </a>
+            ))}
+            <Link
+              to="/app"
+              viewTransition
+              onMouseEnter={onPreloadHub}
+              onFocus={onPreloadHub}
+              className="inline-flex h-9 sm:h-[39px] items-center gap-2 rounded-[9px] bg-[#0F1115] pl-4 pr-3.5 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors whitespace-nowrap"
+            >
+              Buscar minhas fotos
+              <ArrowUpRight size={15} className="text-[#F5C518]" aria-hidden="true" />
+            </Link>
+          </nav>
+        ) : (
+          <nav aria-label="Navegação principal" className="flex items-center gap-5 sm:gap-7 shrink-0">
+            <Link
+              to="/"
+              viewTransition
+              onMouseEnter={onPreloadLanding}
+              onFocus={onPreloadLanding}
+              className={`${linkBase} ${inactiveLink}`}
+            >
+              Página inicial
+            </Link>
+            <Link
+              to="/app"
+              viewTransition={!isDirectory}
+              aria-current={isDirectory ? "page" : undefined}
+              onClick={isDirectory ? scrollToTop : undefined}
+              onMouseEnter={!isDirectory ? onPreloadHub : undefined}
+              onFocus={!isDirectory ? onPreloadHub : undefined}
+              className={`${linkBase} ${isDirectory ? activeLink : inactiveLink}`}
+            >
+              Hub
+            </Link>
+          </nav>
+        )}
       </div>
 
       {showProgress && (
